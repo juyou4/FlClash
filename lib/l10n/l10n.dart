@@ -3495,7 +3495,7 @@ abstract class AppLocalizations {
   /// No description provided for @proxyChains.
   ///
   /// In en, this message translates to:
-  /// **'Proxy chain'**
+  /// **'Proxy chains'**
   String get proxyChains;
 
   /// No description provided for @log.
@@ -7530,24 +7530,112 @@ abstract class AppLocalizations {
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
 
-  String get proxyChains;
+  /// No description provided for @addLandingNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add landing node'**
   String get addLandingNode;
+
+  /// No description provided for @editLandingNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit landing node'**
   String get editLandingNode;
+
+  /// No description provided for @landingNodeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
   String get landingNodeName;
+
+  /// No description provided for @landingNodeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this landing node'**
   String get landingNodeNameHint;
+
+  /// No description provided for @relayNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay node'**
   String get relayNode;
+
+  /// No description provided for @relayNodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a node or proxy group as dialer relay'**
   String get relayNodeHint;
+
+  /// No description provided for @relayNodeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None (direct)'**
   String get relayNodeNone;
+
+  /// No description provided for @nodeListPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in node list'**
   String get nodeListPosition;
+
+  /// No description provided for @positionEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
   String get positionEnd;
+
+  /// No description provided for @positionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
   String get positionStart;
+
+  /// No description provided for @positionAfterNode.
+  ///
+  /// In en, this message translates to:
+  /// **'After a specific node'**
   String get positionAfterNode;
+
+  /// No description provided for @anchorNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Target node'**
   String get anchorNode;
+
+  /// No description provided for @positionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'\'Top\' applies to the primary list; \'After a node\' applies to all groups containing that node.'**
   String get positionHelp;
+
+  /// No description provided for @nodeParamsYaml.
+  ///
+  /// In en, this message translates to:
+  /// **'Node parameters (YAML)'**
   String get nodeParamsYaml;
+
+  /// No description provided for @nodeParamsYamlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill fields for the selected protocol; omit name and dialer-proxy'**
   String get nodeParamsYamlHint;
+
+  /// No description provided for @proxyChainsEmptyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own landing node. Traffic routes through the relay node (Local → Relay → Landing). Select it in a proxy group to use the chain.'**
   String get proxyChainsEmptyTip;
+
+  /// No description provided for @relayMissingInProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay not found in current profile'**
   String get relayMissingInProfile;
+
+  /// No description provided for @localRelayPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
   String get localRelayPrefix;
 }
 

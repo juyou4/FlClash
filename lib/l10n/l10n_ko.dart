@@ -1782,7 +1782,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get networkType => '네트워크 유형';
 
   @override
-  String get proxyChains => '프록시 체인';
+  String get proxyChains => 'Proxy chains';
 
   @override
   String get log => '로그';
@@ -4161,9 +4161,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
-
-  @override
-  String get proxyChains => 'Proxy chains';
 
   @override
   String get addLandingNode => 'Add landing node';

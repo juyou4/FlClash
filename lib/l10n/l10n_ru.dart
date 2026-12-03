@@ -1822,7 +1822,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get networkType => 'Тип сети';
 
   @override
-  String get proxyChains => 'Цепочка прокси';
+  String get proxyChains => 'Proxy chains';
 
   @override
   String get log => 'Лог';
@@ -4285,9 +4285,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
-
-  @override
-  String get proxyChains => 'Proxy chains';
 
   @override
   String get addLandingNode => 'Add landing node';

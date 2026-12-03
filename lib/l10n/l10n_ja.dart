@@ -1782,7 +1782,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get networkType => 'ネットワーク種別';
 
   @override
-  String get proxyChains => 'プロキシチェーン';
+  String get proxyChains => 'Proxy chains';
 
   @override
   String get log => 'ログ';
@@ -4083,9 +4083,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
-
-  @override
-  String get proxyChains => 'Proxy chains';
 
   @override
   String get addLandingNode => 'Add landing node';

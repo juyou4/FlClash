@@ -215,14 +215,18 @@ class _ProxyChainEditorDialogState
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() {
-        _errorText = appLocalizations.emptyTip(appLocalizations.landingNodeName);
+        _errorText = appLocalizations.emptyTip(
+          appLocalizations.landingNodeName,
+        );
       });
       return;
     }
     if (widget.existingNames.contains(name) &&
         name != widget.initialNode?.name) {
       setState(() {
-        _errorText = appLocalizations.existsTip(appLocalizations.landingNodeName);
+        _errorText = appLocalizations.existsTip(
+          appLocalizations.landingNodeName,
+        );
       });
       return;
     }

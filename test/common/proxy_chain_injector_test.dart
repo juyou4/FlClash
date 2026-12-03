@@ -171,14 +171,17 @@ udp: false''';
       ];
       final out = applyProxyChainsToConfig(baseConfig(), chains);
       final groups = out['proxy-groups'] as List;
-      expect(
-        (groups[0] as Map)['proxies'],
-        ['HK-01', 'Webshare-US-ISP', 'US-01'],
-      );
-      expect(
-        (groups[1] as Map)['proxies'],
-        ['MESL', 'HK-01', 'Webshare-US-ISP', 'US-01'],
-      );
+      expect((groups[0] as Map)['proxies'], [
+        'HK-01',
+        'Webshare-US-ISP',
+        'US-01',
+      ]);
+      expect((groups[1] as Map)['proxies'], [
+        'MESL',
+        'HK-01',
+        'Webshare-US-ISP',
+        'US-01',
+      ]);
     });
 
     test('skips missing relay safely and respects profileDialers override', () {

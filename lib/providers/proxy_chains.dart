@@ -108,11 +108,7 @@ class ProxyChainsNotifier extends AsyncNotifier<List<ProxyChainNode>> {
     state = AsyncData(next);
   }
 
-  Future<void> setProfileDialer(
-    String id,
-    int profileId,
-    String dialer,
-  ) async {
+  Future<void> setProfileDialer(String id, int profileId, String dialer) async {
     final current = await _current();
     final next = [
       for (final item in current)

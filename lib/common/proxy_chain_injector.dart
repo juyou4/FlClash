@@ -91,7 +91,10 @@ Map<String, dynamic> applyProxyChainsToConfig(
   List<ProxyChainNode> chains, {
   int? profileId,
 }) {
-  final activeChains = [for (final chain in chains) if (chain.enabled) chain];
+  final activeChains = [
+    for (final chain in chains)
+      if (chain.enabled) chain,
+  ];
   if (activeChains.isEmpty) {
     return rawConfig;
   }

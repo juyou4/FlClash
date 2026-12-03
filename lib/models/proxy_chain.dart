@@ -41,14 +41,16 @@ enum ProxyChainProtocol {
   }
 
   String get defaultYamlTemplate => switch (this) {
-    ProxyChainProtocol.shadowsocks => '''
+    ProxyChainProtocol.shadowsocks =>
+      '''
 type: ss
 server:
 port: 8388
 cipher: aes-256-gcm
 password:
 udp: true''',
-    ProxyChainProtocol.vmess => '''
+    ProxyChainProtocol.vmess =>
+      '''
 type: vmess
 server:
 port: 443
@@ -56,31 +58,36 @@ uuid:
 alterId: 0
 cipher: auto
 udp: true''',
-    ProxyChainProtocol.vless => '''
+    ProxyChainProtocol.vless =>
+      '''
 type: vless
 server:
 port: 443
 uuid:
 udp: true
 tls: true''',
-    ProxyChainProtocol.trojan => '''
+    ProxyChainProtocol.trojan =>
+      '''
 type: trojan
 server:
 port: 443
 password:
 udp: true''',
-    ProxyChainProtocol.hysteria2 => '''
+    ProxyChainProtocol.hysteria2 =>
+      '''
 type: hysteria2
 server:
 port: 443
 password:''',
-    ProxyChainProtocol.tuic => '''
+    ProxyChainProtocol.tuic =>
+      '''
 type: tuic
 server:
 port: 443
 uuid:
 password:''',
-    ProxyChainProtocol.wireguard => '''
+    ProxyChainProtocol.wireguard =>
+      '''
 type: wireguard
 server:
 port: 51820
@@ -88,33 +95,38 @@ ip: 10.0.0.2
 private-key:
 public-key:
 udp: true''',
-    ProxyChainProtocol.snell => '''
+    ProxyChainProtocol.snell =>
+      '''
 type: snell
 server:
 port: 443
 psk:
 version: 4''',
-    ProxyChainProtocol.anytls => '''
+    ProxyChainProtocol.anytls =>
+      '''
 type: anytls
 server:
 port: 443
 password:
 udp: true''',
-    ProxyChainProtocol.socks5 => '''
+    ProxyChainProtocol.socks5 =>
+      '''
 type: socks5
 server:
 port: 1080
 username:
 password:
 udp: true''',
-    ProxyChainProtocol.http => '''
+    ProxyChainProtocol.http =>
+      '''
 type: http
 server:
 port: 8080
 username:
 password:
 udp: false''',
-    ProxyChainProtocol.ssh => '''
+    ProxyChainProtocol.ssh =>
+      '''
 type: ssh
 server:
 port: 22

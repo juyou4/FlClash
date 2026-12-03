@@ -4038,9 +4038,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
 
   @override
-  String get proxyChains => '代理链';
-
-  @override
   String get addLandingNode => '添加落地节点';
 
   @override
