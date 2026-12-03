@@ -4036,4 +4036,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get proxyChains => '代理链';
+
+  @override
+  String get addLandingNode => '添加落地节点';
+
+  @override
+  String get editLandingNode => '编辑落地节点';
+
+  @override
+  String get landingNodeName => '名称';
+
+  @override
+  String get landingNodeNameHint => '给这个落地节点起个名字';
+
+  @override
+  String get relayNode => '中转节点';
+
+  @override
+  String get relayNodeHint => '选择某个节点或代理组作为前置，流量经它到达你的落地';
+
+  @override
+  String get relayNodeNone => '不设前置（直连）';
+
+  @override
+  String get nodeListPosition => '在节点列表中的位置';
+
+  @override
+  String get positionEnd => '最后面';
+
+  @override
+  String get positionStart => '最前面';
+
+  @override
+  String get positionAfterNode => '排在某个节点后面';
+
+  @override
+  String get anchorNode => '目标节点';
+
+  @override
+  String get positionHelp => '「最前面」只作用于主节点列表；「排在某个节点后面」作用于所有包含该节点的代理组。';
+
+  @override
+  String get nodeParamsYaml => '节点参数（YAML）';
+
+  @override
+  String get nodeParamsYamlHint => '按所选协议填写；支持内核的全部协议字段，无需填 name 与 dialer-proxy';
+
+  @override
+  String get proxyChainsEmptyTip => '添加你自己的落地节点，流量将经中转节点后到达（本机 → 中转节点 → 你的落地）。在节点选择/代理组里选中它即走代理链。';
+
+  @override
+  String get relayMissingInProfile => '当前订阅未找到该中转节点';
+
+  @override
+  String get localRelayPrefix => '本机';
 }

@@ -108,6 +108,11 @@ class AppPath {
     return join(mHomeDirPath, 'config.yaml');
   }
 
+  Future<String> get proxyChainsFilePath async {
+    final mHomeDirPath = await homeDirPath;
+    return join(mHomeDirPath, 'proxy_chains.json');
+  }
+
   Future<String> get sharedPreferencesPath async {
     final directory = await _dataDir.value;
     return join(directory.path, 'shared_preferences.json');

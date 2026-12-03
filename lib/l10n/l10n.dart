@@ -7529,6 +7529,26 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  String get proxyChains;
+  String get addLandingNode;
+  String get editLandingNode;
+  String get landingNodeName;
+  String get landingNodeNameHint;
+  String get relayNode;
+  String get relayNodeHint;
+  String get relayNodeNone;
+  String get nodeListPosition;
+  String get positionEnd;
+  String get positionStart;
+  String get positionAfterNode;
+  String get anchorNode;
+  String get positionHelp;
+  String get nodeParamsYaml;
+  String get nodeParamsYamlHint;
+  String get proxyChainsEmptyTip;
+  String get relayMissingInProfile;
+  String get localRelayPrefix;
 }
 
 class _AppLocalizationsDelegate

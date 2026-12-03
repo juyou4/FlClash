@@ -41,6 +41,12 @@ class Navigation implements NavigationPort {
         builder: (_) => const ProfilesView(),
       ),
       NavigationItem(
+        glyph: AppGlyphs.link,
+        label: PageLabel.proxyChains,
+        builder: (_) => const ProxyChainsView(),
+        modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
+      ),
+      NavigationItem(
         glyph: AppGlyphs.resources,
         label: PageLabel.resources,
         builder: (_) => const ResourcesView(),

@@ -4288,4 +4288,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Conditions on one field match any of them, on different fields all.';
+
+  @override
+  String get proxyChains => 'Proxy chains';
+
+  @override
+  String get addLandingNode => 'Add landing node';
+
+  @override
+  String get editLandingNode => 'Edit landing node';
+
+  @override
+  String get landingNodeName => 'Name';
+
+  @override
+  String get landingNodeNameHint => 'Name this landing node';
+
+  @override
+  String get relayNode => 'Relay node';
+
+  @override
+  String get relayNodeHint => 'Select a node or proxy group as dialer relay';
+
+  @override
+  String get relayNodeNone => 'None (direct)';
+
+  @override
+  String get nodeListPosition => 'Position in node list';
+
+  @override
+  String get positionEnd => 'End';
+
+  @override
+  String get positionStart => 'Top';
+
+  @override
+  String get positionAfterNode => 'After a specific node';
+
+  @override
+  String get anchorNode => 'Target node';
+
+  @override
+  String get positionHelp => '\'Top\' applies to the primary list; \'After a node\' applies to all groups containing that node.';
+
+  @override
+  String get nodeParamsYaml => 'Node parameters (YAML)';
+
+  @override
+  String get nodeParamsYamlHint => 'Fill fields for the selected protocol; omit name and dialer-proxy';
+
+  @override
+  String get proxyChainsEmptyTip => 'Add your own landing node. Traffic routes through the relay node (Local → Relay → Landing). Select it in a proxy group to use the chain.';
+
+  @override
+  String get relayMissingInProfile => 'Relay not found in current profile';
+
+  @override
+  String get localRelayPrefix => 'Local';
 }

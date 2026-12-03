@@ -7,6 +7,7 @@ typedef _SetupInputs = (
   PatchClashConfig,
   NetworkProps,
   SetupParams,
+  List<ProxyChainNode>,
 );
 
 typedef BuiltProfile = ({
@@ -472,6 +473,14 @@ class SetupAction extends _$SetupAction {
     applyProfileDebounce(silence: true);
   }
 
+  Future<List<ProxyChainNode>> _readProxyChains() async {
+    try {
+      return await ref.read(proxyChainsProvider.future);
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Whether the Core runs what the current profile and settings make now.
   Future<bool> inputsApplied() async {
     final applied = _appliedInputs;
@@ -485,13 +494,13 @@ class SetupAction extends _$SetupAction {
     } catch (_) {
       return false;
     }
-    return applied ==
-        (
-          setupState,
-          _effectivePatchConfig(ref.read(patchClashConfigProvider)),
-          ref.read(networkSettingProvider),
-          _appliedParams,
-        );
+    final proxyChains = await _readProxyChains();
+    return applied.$1 == setupState &&
+        applied.$2 ==
+            _effectivePatchConfig(ref.read(patchClashConfigProvider)) &&
+        applied.$3 == ref.read(networkSettingProvider) &&
+        applied.$4 == _appliedParams &&
+        listEquals(applied.$5, proxyChains);
   }
 
   // False means building the profile, the config write, or the Core setup
@@ -593,7 +602,12 @@ class SetupAction extends _$SetupAction {
     final isCustom = setupState.profileType == ProfileType.custom;
     final scriptContent = isCustom ? null : await setupState.script?.content;
     final hasScript = scriptContent?.isNotEmpty == true;
-    final profileBase = !isCustom && !hasScript
+    final proxyChains = await _readProxyChains();
+    final activeChains = [
+      for (final chain in proxyChains)
+        if (chain.enabled) chain,
+    ];
+    final profileBase = !isCustom && !hasScript && activeChains.isEmpty
         ? await _core.getProfileBase(profileId)
         : null;
     Map<String, dynamic> rawConfig = isCustom
@@ -609,6 +623,13 @@ class SetupAction extends _$SetupAction {
     final rules = isCustom ? setupState.rules : <Rule>[];
     if (hasScript) {
       rawConfig = await handleEvaluate(scriptContent!, rawConfig);
+    }
+    if (activeChains.isNotEmpty) {
+      rawConfig = applyProxyChainsToConfig(
+        rawConfig,
+        activeChains,
+        profileId: profileId,
+      );
     }
     final directory = await appPath.profilesPath;
     final hasCustomExit =
@@ -850,6 +871,7 @@ class SetupAction extends _$SetupAction {
     final pushWatch = Stopwatch()..start();
     final realPatchConfig = _effectivePatchConfig(patchConfig);
     final networkSetting = ref.read(networkSettingProvider);
+    final proxyChains = await _readProxyChains();
     SetupState? setupState;
     final realProfile = await globalState.safeRun(() async {
       final state = await ref.read(setupStateProvider(profile?.id).future);
@@ -864,6 +886,7 @@ class SetupAction extends _$SetupAction {
         realPatchConfig,
         networkSetting,
         _appliedParams,
+        proxyChains,
       ),
       _ => null,
     };
