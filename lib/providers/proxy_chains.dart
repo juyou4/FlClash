@@ -74,9 +74,7 @@ class ProxyChainsNotifier extends AsyncNotifier<List<ProxyChainNode>> {
 
   Future<void> updateNode(ProxyChainNode node) async {
     final current = await _current();
-    final next = [
-      for (final item in current) item.id == node.id ? node : item,
-    ];
+    final next = [for (final item in current) item.id == node.id ? node : item];
     await _store.save(next);
     if (!ref.mounted) {
       return;

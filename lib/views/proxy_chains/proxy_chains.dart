@@ -24,9 +24,7 @@ class _ProxyChainsViewState extends ConsumerState<ProxyChainsView> {
 
   Future<void> _openEditor([ProxyChainNode? initial]) async {
     final chains = ref.read(proxyChainsProvider).asData?.value ?? const [];
-    final existingNames = {
-      for (final item in chains) item.name,
-    };
+    final existingNames = {for (final item in chains) item.name};
     final result = await dialogs.showCommonDialog<ProxyChainNode>(
       context: context,
       child: ProxyChainEditorDialog(
@@ -53,9 +51,7 @@ class _ProxyChainsViewState extends ConsumerState<ProxyChainsView> {
     final appLocalizations = context.appLocalizations;
     final confirmed = await dialogs.showMessage(
       title: appLocalizations.tip,
-      message: TextSpan(
-        text: appLocalizations.deleteTip(node.name),
-      ),
+      message: TextSpan(text: appLocalizations.deleteTip(node.name)),
       destructive: true,
       confirmText: appLocalizations.delete,
     );
@@ -127,10 +123,7 @@ class _ProxyChainsViewState extends ConsumerState<ProxyChainsView> {
           start: context.listInsets.leading,
           end: context.listInsets.trailing,
         ),
-        title: ChipTitle(
-          title: node.name,
-          chip: node.protocol.toUpperCase(),
-        ),
+        title: ChipTitle(title: node.name, chip: node.protocol.toUpperCase()),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 2,
@@ -164,10 +157,7 @@ class _ProxyChainsViewState extends ConsumerState<ProxyChainsView> {
             IconButton(
               tooltip: appLocalizations.delete,
               onPressed: () => unawaited(_handleDelete(node)),
-              icon: GlyphIcon(
-                AppGlyphs.delete,
-                color: colorScheme.error,
-              ),
+              icon: GlyphIcon(AppGlyphs.delete, color: colorScheme.error),
             ),
           ],
         ),

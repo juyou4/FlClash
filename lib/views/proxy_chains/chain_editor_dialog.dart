@@ -75,14 +75,13 @@ class _ProxyChainEditorDialogState
 
   String _suggestDefaultRelay() {
     final groups = ref.read(groupsProvider);
-    final selectGroup = groups
-        .where((g) => g.type.value == 'select' && g.name != 'GLOBAL')
-        .firstOrNull;
-    if (selectGroup != null) {
-      if (selectGroup.now != null && selectGroup.now!.isNotEmpty) {
-        return selectGroup.now!;
+    for (final group in groups) {
+      if (group.type.value == 'select' && group.name != 'GLOBAL') {
+        if (group.now != null && group.now!.isNotEmpty) {
+          return group.now!;
+        }
+        return group.name;
       }
-      return selectGroup.name;
     }
     return '';
   }
@@ -216,18 +215,14 @@ class _ProxyChainEditorDialogState
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() {
-        _errorText = appLocalizations.emptyTip(
-          appLocalizations.landingNodeName,
-        );
+        _errorText = appLocalizations.emptyTip(appLocalizations.landingNodeName);
       });
       return;
     }
     if (widget.existingNames.contains(name) &&
         name != widget.initialNode?.name) {
       setState(() {
-        _errorText = appLocalizations.existsTip(
-          appLocalizations.landingNodeName,
-        );
+        _errorText = appLocalizations.existsTip(appLocalizations.landingNodeName);
       });
       return;
     }
@@ -277,7 +272,7 @@ class _ProxyChainEditorDialogState
       fill:
           InputDecorationTheme.of(context).fillColor ??
           context.raisedSurfaceLevel.colorOf(colorScheme),
-      shape: AppShape.all(AppCorner.medium),
+      shape: AppShape.all(AppCorner.md),
       onPressed: onPressed,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -332,10 +327,7 @@ class _ProxyChainEditorDialogState
           onPressed: () => Navigator.of(context).pop(),
           child: Text(appLocalizations.cancel),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: Text(appLocalizations.save),
-        ),
+        FilledButton(onPressed: _submit, child: Text(appLocalizations.save)),
       ],
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),

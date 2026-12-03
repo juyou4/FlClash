@@ -4083,10 +4083,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nodeParamsYaml => '节点参数（YAML）';
 
   @override
-  String get nodeParamsYamlHint => '按所选协议填写；支持内核的全部协议字段，无需填 name 与 dialer-proxy';
+  String get nodeParamsYamlHint =>
+      '按所选协议填写；支持内核的全部协议字段，无需填 name 与 dialer-proxy';
 
   @override
-  String get proxyChainsEmptyTip => '添加你自己的落地节点，流量将经中转节点后到达（本机 → 中转节点 → 你的落地）。在节点选择/代理组里选中它即走代理链。';
+  String get proxyChainsEmptyTip =>
+      '添加你自己的落地节点，流量将经中转节点后到达（本机 → 中转节点 → 你的落地）。在节点选择/代理组里选中它即走代理链。';
 
   @override
   String get relayMissingInProfile => '当前订阅未找到该中转节点';

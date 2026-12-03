@@ -4202,16 +4202,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get anchorNode => 'Target node';
 
   @override
-  String get positionHelp => '\'Top\' applies to the primary list; \'After a node\' applies to all groups containing that node.';
+  String get positionHelp =>
+      '\'Top\' applies to the primary list; \'After a node\' applies to all groups containing that node.';
 
   @override
   String get nodeParamsYaml => 'Node parameters (YAML)';
 
   @override
-  String get nodeParamsYamlHint => 'Fill fields for the selected protocol; omit name and dialer-proxy';
+  String get nodeParamsYamlHint =>
+      'Fill fields for the selected protocol; omit name and dialer-proxy';
 
   @override
-  String get proxyChainsEmptyTip => 'Add your own landing node. Traffic routes through the relay node (Local → Relay → Landing). Select it in a proxy group to use the chain.';
+  String get proxyChainsEmptyTip =>
+      'Add your own landing node. Traffic routes through the relay node (Local → Relay → Landing). Select it in a proxy group to use the chain.';
 
   @override
   String get relayMissingInProfile => 'Relay not found in current profile';
