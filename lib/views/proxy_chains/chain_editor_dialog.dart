@@ -30,6 +30,8 @@ class _ProxyChainEditorDialogState
   late final TextEditingController _yamlController;
   late ProxyChainProtocol _protocol;
   late String _dialerProxy;
+  late List<String> _fallbackRelays;
+  late int _fallbackInterval;
   late ProxyChainPosition _position;
   late String _afterNodeName;
   late bool _yamlTouched;
@@ -47,6 +49,8 @@ class _ProxyChainEditorDialogState
       text: initial?.yamlParams ?? _protocol.defaultYamlTemplate,
     );
     _dialerProxy = initial?.dialerProxy ?? '';
+    _fallbackRelays = [...?initial?.fallbackRelays];
+    _fallbackInterval = initial?.fallbackInterval ?? 120;
     _position = initial?.position ?? ProxyChainPosition.end;
     _afterNodeName = initial?.afterNodeName ?? '';
     _yamlTouched = initial != null;
@@ -170,6 +174,67 @@ class _ProxyChainEditorDialogState
     }
     setState(() {
       _dialerProxy = picked;
+      if (picked.isEmpty) {
+        _fallbackRelays = [];
+      } else {
+        _fallbackRelays.remove(picked);
+      }
+    });
+  }
+
+  Future<void> _pickFallbackRelay() async {
+    final appLocalizations = context.appLocalizations;
+    final (:nodes, :groups) = _availableRelays();
+    final excluded = {_dialerProxy, ..._fallbackRelays};
+    final filteredNodes = <String, String>{
+      for (final entry in nodes.entries)
+        if (!excluded.contains(entry.key)) entry.key: entry.value,
+    };
+    final filteredGroups = <String, String>{
+      for (final entry in groups.entries)
+        if (!excluded.contains(entry.key)) entry.key: entry.value,
+    };
+    final picked = await showNestedSheet<String>(
+      context,
+      builder: (context) => SelectionSheet<String>(
+        title: appLocalizations.addFallbackRelay,
+        sections: [
+          if (filteredNodes.isNotEmpty)
+            SelectionSection(
+              label: appLocalizations.proxies,
+              items: filteredNodes.keys.toList(),
+              subtitleBuilder: (_, name) => filteredNodes[name],
+            ),
+          if (filteredGroups.isNotEmpty)
+            SelectionSection(
+              label: appLocalizations.proxyGroup,
+              items: filteredGroups.keys.toList(),
+              subtitleBuilder: (_, name) => filteredGroups[name],
+            ),
+        ],
+        labelBuilder: (item) => item,
+        selectedOf: (_) => null,
+        onSelected: (item) => Navigator.of(context).pop(item),
+      ),
+    );
+    if (picked == null || picked.isEmpty || !mounted) {
+      return;
+    }
+    setState(() {
+      if (!_fallbackRelays.contains(picked)) {
+        _fallbackRelays.add(picked);
+      }
+    });
+  }
+
+  void _moveFallbackRelay(int index, int delta) {
+    final nextIndex = index + delta;
+    if (nextIndex < 0 || nextIndex >= _fallbackRelays.length) {
+      return;
+    }
+    setState(() {
+      final item = _fallbackRelays.removeAt(index);
+      _fallbackRelays.insert(nextIndex, item);
     });
   }
 
@@ -251,12 +316,17 @@ class _ProxyChainEditorDialogState
     }
 
     final initial = widget.initialNode;
+    final trimmedDialer = _dialerProxy.trim();
     final result = ProxyChainNode(
       id: initial?.id ?? snowflake.id.toString(),
       name: name,
       protocol: _protocol.clashType,
-      dialerProxy: _dialerProxy.trim(),
+      dialerProxy: trimmedDialer,
       profileDialers: initial?.profileDialers ?? const {},
+      fallbackRelays: trimmedDialer.isEmpty
+          ? const []
+          : List<String>.from(_fallbackRelays),
+      fallbackInterval: _fallbackInterval,
       position: _position,
       afterNodeName: _position == ProxyChainPosition.afterNode
           ? _afterNodeName.trim()
@@ -309,6 +379,106 @@ class _ProxyChainEditorDialogState
       style: AppTextStyle.footnote
           .of(context, emphasized: true)
           .copyWith(color: context.colorScheme.onSurfaceVariant),
+    );
+  }
+
+  Widget _buildFallbackSection(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final fill =
+        InputDecorationTheme.of(context).fillColor ??
+        context.raisedSurfaceLevel.colorOf(colorScheme);
+    const intervals = [60, 120, 300, 600];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildFieldLabel(appLocalizations.fallbackRelays),
+            if (_fallbackRelays.isNotEmpty)
+              PopupAnchor(
+                targetBuilder: (open) => TextButton(
+                  onPressed: open,
+                  child: Text(
+                    '${appLocalizations.fallbackInterval}: ${_fallbackInterval}s',
+                  ),
+                ),
+                popupBuilder: (_) => PopupMenu(
+                  items: [
+                    for (final sec in intervals)
+                      PopupMenuItem(
+                        label: '${sec}s',
+                        checked: sec == _fallbackInterval,
+                        onPressed: () {
+                          setState(() {
+                            _fallbackInterval = sec;
+                          });
+                        },
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        for (final (index, relay) in _fallbackRelays.indexed)
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              color: fill,
+              shape: AppShape.all(AppCorner.md),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '#${index + 1} $relay',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.footnote.of(context),
+                    ),
+                  ),
+                  if (index > 0)
+                    IconButton(
+                      onPressed: () => _moveFallbackRelay(index, -1),
+                      icon: const GlyphIcon(AppGlyphs.arrowUp, size: 16),
+                    ),
+                  if (index < _fallbackRelays.length - 1)
+                    IconButton(
+                      onPressed: () => _moveFallbackRelay(index, 1),
+                      icon: const GlyphIcon(AppGlyphs.arrowDown, size: 16),
+                    ),
+                  IconButton(
+                    tooltip: appLocalizations.delete,
+                    onPressed: () {
+                      setState(() {
+                        _fallbackRelays.removeAt(index);
+                      });
+                    },
+                    icon: GlyphIcon(
+                      AppGlyphs.delete,
+                      size: 16,
+                      color: colorScheme.error,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        _buildPickerButton(
+          label: '+ ${appLocalizations.addFallbackRelay}',
+          onPressed: () => unawaited(_pickFallbackRelay()),
+        ),
+        Text(
+          appLocalizations.fallbackRelaysHint,
+          style: AppTextStyle.caption1
+              .of(context)
+              .copyWith(color: colorScheme.onSurfaceVariant),
+        ),
+      ],
     );
   }
 
@@ -415,6 +585,7 @@ class _ProxyChainEditorDialogState
                   ),
                 ],
               ),
+              if (_dialerProxy.isNotEmpty) _buildFallbackSection(context),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 6,

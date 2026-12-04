@@ -4345,4 +4345,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localRelayPrefix => 'Local';
+
+  @override
+  String get fallbackRelays => 'Backup relays (Fallback)';
+
+  @override
+  String get addFallbackRelay => 'Add backup relay';
+
+  @override
+  String get fallbackInterval => 'Health-check interval';
+
+  @override
+  String get fallbackRelaysHint =>
+      'Automatically fails over in order when the primary relay goes down, and switches back once recovered.';
+
+  @override
+  String get fallbackBackupTag => 'backup';
 }

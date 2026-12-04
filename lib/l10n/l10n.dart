@@ -7637,6 +7637,11 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Local'**
   String get localRelayPrefix;
+  String get fallbackRelays;
+  String get addFallbackRelay;
+  String get fallbackInterval;
+  String get fallbackRelaysHint;
+  String get fallbackBackupTag;
 }
 
 class _AppLocalizationsDelegate

@@ -4092,4 +4092,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localRelayPrefix => '本机';
+
+  @override
+  String get fallbackRelays => '备选中转节点（故障转移）';
+
+  @override
+  String get addFallbackRelay => '添加备选中转';
+
+  @override
+  String get fallbackInterval => '检测间隔';
+
+  @override
+  String get fallbackRelaysHint => '主中转异常时按顺序自动切换备选中转，恢复后自动切回。';
+
+  @override
+  String get fallbackBackupTag => '备选';
 }

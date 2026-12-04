@@ -1253,5 +1253,10 @@
   "nodeParamsYamlHint": "按所选协议填写；支持内核的全部协议字段，无需填 name 与 dialer-proxy",
   "proxyChainsEmptyTip": "添加你自己的落地节点，流量将经中转节点后到达（本机 → 中转节点 → 你的落地）。在节点选择/代理组里选中它即走代理链。",
   "relayMissingInProfile": "当前订阅未找到该中转节点",
-  "localRelayPrefix": "本机"
+  "localRelayPrefix": "本机",
+  "fallbackRelays": "备选中转节点（故障转移）",
+  "addFallbackRelay": "添加备选中转",
+  "fallbackInterval": "检测间隔",
+  "fallbackRelaysHint": "主中转异常时按顺序自动切换备选中转，恢复后自动切回。",
+  "fallbackBackupTag": "备选"
 }

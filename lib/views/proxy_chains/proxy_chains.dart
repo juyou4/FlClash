@@ -106,14 +106,19 @@ class _ProxyChainsViewState extends ConsumerState<ProxyChainsView> {
   ) {
     final appLocalizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
-    final relay = node.effectiveDialerFor(profileId);
+    final relays = node.effectiveRelaysFor(profileId);
+    final anyRelayFound = relays.any(liveOutbounds.contains);
     final relayMissing =
-        relay.isNotEmpty &&
-        liveOutbounds.length > 2 &&
-        !liveOutbounds.contains(relay);
-    final routeSummary = relay.isEmpty
-        ? '${appLocalizations.localRelayPrefix} → ${node.name}'
-        : '${appLocalizations.localRelayPrefix} → $relay → ${node.name}';
+        relays.isNotEmpty && liveOutbounds.length > 2 && !anyRelayFound;
+    final routeSummary = switch (relays.length) {
+      0 => '${appLocalizations.localRelayPrefix} → ${node.name}',
+      1 =>
+        '${appLocalizations.localRelayPrefix} → ${relays.first} → ${node.name}',
+      _ =>
+        '${appLocalizations.localRelayPrefix} → ${relays.first} '
+            '(+${relays.length - 1} ${appLocalizations.fallbackBackupTag}) '
+            '→ ${node.name}',
+    };
 
     return ItemPositionProvider(
       key: ValueKey(node.id),

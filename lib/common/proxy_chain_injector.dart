@@ -134,16 +134,56 @@ Map<String, dynamic> applyProxyChainsToConfig(
   }
 
   for (final chain in activeChains) {
-    final relay = chain.effectiveDialerFor(profileId);
-    if (relay.isNotEmpty && !existingOutbounds.contains(relay)) {
-      continue;
+    final relays = chain.effectiveRelaysFor(profileId);
+    var effectiveDialer = '';
+    var excludedGroups = const <String>{};
+
+    if (relays.isNotEmpty) {
+      final availableRelays = [
+        for (final relay in relays)
+          if (existingOutbounds.contains(relay)) relay,
+      ];
+      if (availableRelays.isEmpty) {
+        continue;
+      }
+      if (availableRelays.length == 1) {
+        effectiveDialer = availableRelays.first;
+        excludedGroups = {effectiveDialer};
+      } else {
+        var relayGroupName = '${chain.name} Fallback';
+        if (existingOutbounds.contains(relayGroupName)) {
+          relayGroupName = '${chain.name} Relay Fallback';
+        }
+        final interval = chain.fallbackInterval >= 10
+            ? chain.fallbackInterval
+            : 120;
+        final fallbackGroup = <String, dynamic>{
+          'name': relayGroupName,
+          'type': 'fallback',
+          'url': 'https://www.gstatic.com/generate_204',
+          'interval': interval,
+          'hidden': true,
+          'proxies': availableRelays,
+        };
+        final existingGroupIdx = proxyGroups.indexWhere(
+          (item) => item is Map && item['name']?.toString() == relayGroupName,
+        );
+        if (existingGroupIdx >= 0) {
+          proxyGroups[existingGroupIdx] = fallbackGroup;
+        } else {
+          proxyGroups.add(fallbackGroup);
+        }
+        existingOutbounds.add(relayGroupName);
+        effectiveDialer = relayGroupName;
+        excludedGroups = {relayGroupName, ...availableRelays};
+      }
     }
 
     final parsed = parseProxyChainYaml(
       chain.yamlParams,
       name: chain.name,
       protocol: chain.protocol,
-      dialerProxy: relay.isEmpty ? null : relay,
+      dialerProxy: effectiveDialer.isEmpty ? null : effectiveDialer,
     );
     final proxyMap = parsed.proxy;
     if (proxyMap == null) {
@@ -164,7 +204,7 @@ Map<String, dynamic> applyProxyChainsToConfig(
     _insertNodeIntoGroups(
       proxyGroups,
       nodeName: nodeName,
-      relayName: relay,
+      excludedGroups: excludedGroups,
       position: chain.position,
       afterNodeName: chain.afterNodeName?.trim(),
     );
@@ -178,7 +218,7 @@ Map<String, dynamic> applyProxyChainsToConfig(
 void _insertNodeIntoGroups(
   List<dynamic> proxyGroups, {
   required String nodeName,
-  required String relayName,
+  required Set<String> excludedGroups,
   required ProxyChainPosition position,
   String? afterNodeName,
 }) {
@@ -186,7 +226,7 @@ void _insertNodeIntoGroups(
     for (final group in proxyGroups)
       if (group is Map<String, dynamic> &&
           group['type']?.toString() == 'select' &&
-          group['name']?.toString() != relayName)
+          !excludedGroups.contains(group['name']?.toString()))
         group,
   ];
   if (selectGroups.isEmpty) {

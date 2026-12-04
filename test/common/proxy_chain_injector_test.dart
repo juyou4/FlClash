@@ -226,10 +226,67 @@ udp: false''';
       final out = applyProxyChainsToConfig(baseConfig(), chains);
       expect((out['proxies'] as List).length, 2);
     });
+
+    test('creates hidden fallback relay group for multiple relays', () {
+      final chains = [
+        const ProxyChainNode(
+          id: '1',
+          name: 'Webshare-US-ISP',
+          protocol: 'http',
+          dialerProxy: 'HK-01',
+          fallbackRelays: ['US-01', 'MESL'],
+          fallbackInterval: 60,
+          yamlParams: httpYaml,
+        ),
+      ];
+      final out = applyProxyChainsToConfig(baseConfig(), chains);
+      final proxies = out['proxies'] as List;
+      expect(proxies.length, 3);
+      expect((proxies.last as Map)['dialer-proxy'], 'Webshare-US-ISP Fallback');
+
+      final groups = out['proxy-groups'] as List;
+      final fallbackGroup = groups.cast<Map>().firstWhere(
+        (g) => g['name'] == 'Webshare-US-ISP Fallback',
+      );
+      expect(fallbackGroup['type'], 'fallback');
+      expect(fallbackGroup['interval'], 60);
+      expect(fallbackGroup['hidden'], isTrue);
+      expect(fallbackGroup['proxies'], ['HK-01', 'US-01', 'MESL']);
+
+      // Indirect loop prevention: not inserted into MESL (referenced in fallbackRelays),
+      // but inserted into AI select group.
+      final meslGroup = groups.cast<Map>().firstWhere(
+        (g) => g['name'] == 'MESL',
+      );
+      final aiGroup = groups.cast<Map>().firstWhere((g) => g['name'] == 'AI');
+      expect(meslGroup['proxies'], isNot(contains('Webshare-US-ISP')));
+      expect(aiGroup['proxies'], contains('Webshare-US-ISP'));
+    });
+
+    test('falls back cleanly when some configured relays are missing', () {
+      final chains = [
+        const ProxyChainNode(
+          id: '1',
+          name: 'Webshare-US-ISP',
+          protocol: 'http',
+          dialerProxy: 'Missing-1',
+          fallbackRelays: ['US-01', 'Missing-2'],
+          yamlParams: httpYaml,
+        ),
+      ];
+      final out = applyProxyChainsToConfig(baseConfig(), chains);
+      final proxies = out['proxies'] as List;
+      expect((proxies.last as Map)['dialer-proxy'], 'US-01');
+      final groups = out['proxy-groups'] as List;
+      expect(
+        groups.cast<Map>().any((g) => g['name'] == 'Webshare-US-ISP Fallback'),
+        isFalse,
+      );
+    });
   });
 
   group('ProxyChainsStore', () {
-    test('saves and loads nodes round-trip', () async {
+    test('saves and loads nodes round-trip with fallback fields', () async {
       final dir = await Directory.systemTemp.createTemp('proxy_chains_test_');
       addTearDown(() => dir.delete(recursive: true));
       final store = ProxyChainsStore(
@@ -243,6 +300,8 @@ udp: false''';
         protocol: 'http',
         dialerProxy: 'MESL',
         profileDialers: {7: 'US-01'},
+        fallbackRelays: ['HK-01', 'US-01'],
+        fallbackInterval: 300,
         position: ProxyChainPosition.afterNode,
         afterNodeName: 'HK-01',
         yamlParams: 'type: http\nserver: 1.2.3.4\nport: 6183',
@@ -251,6 +310,16 @@ udp: false''';
       await store.save([node]);
       final loaded = await store.load();
       expect(loaded, [node]);
+
+      final legacy = ProxyChainNode.fromJson({
+        'id': '101',
+        'name': 'Legacy',
+        'protocol': 'http',
+        'dialerProxy': 'HK-01',
+        'yamlParams': 'type: http\nserver: 1.2.3.4\nport: 6183',
+      });
+      expect(legacy.fallbackRelays, isEmpty);
+      expect(legacy.fallbackInterval, 120);
     });
   });
 }

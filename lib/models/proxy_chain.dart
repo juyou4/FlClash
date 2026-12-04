@@ -136,6 +136,7 @@ password:''',
 }
 
 const _profileDialersEquality = MapEquality<int, String>();
+const _fallbackRelaysEquality = ListEquality<String>();
 
 class ProxyChainNode {
   final String id;
@@ -143,6 +144,8 @@ class ProxyChainNode {
   final String protocol;
   final String dialerProxy;
   final Map<int, String> profileDialers;
+  final List<String> fallbackRelays;
+  final int fallbackInterval;
   final ProxyChainPosition position;
   final String? afterNodeName;
   final String yamlParams;
@@ -154,6 +157,8 @@ class ProxyChainNode {
     required this.protocol,
     this.dialerProxy = '',
     this.profileDialers = const {},
+    this.fallbackRelays = const [],
+    this.fallbackInterval = 120,
     this.position = ProxyChainPosition.end,
     this.afterNodeName,
     required this.yamlParams,
@@ -170,12 +175,30 @@ class ProxyChainNode {
     return dialerProxy.trim();
   }
 
+  List<String> effectiveRelaysFor(int? profileId) {
+    final result = <String>[];
+    final seen = <String>{};
+    final primary = effectiveDialerFor(profileId);
+    if (primary.isNotEmpty && seen.add(primary)) {
+      result.add(primary);
+    }
+    for (final relay in fallbackRelays) {
+      final trimmed = relay.trim();
+      if (trimmed.isNotEmpty && seen.add(trimmed)) {
+        result.add(trimmed);
+      }
+    }
+    return result;
+  }
+
   ProxyChainNode copyWith({
     String? id,
     String? name,
     String? protocol,
     String? dialerProxy,
     Map<int, String>? profileDialers,
+    List<String>? fallbackRelays,
+    int? fallbackInterval,
     ProxyChainPosition? position,
     String? afterNodeName,
     bool clearAfterNodeName = false,
@@ -188,6 +211,8 @@ class ProxyChainNode {
       protocol: protocol ?? this.protocol,
       dialerProxy: dialerProxy ?? this.dialerProxy,
       profileDialers: profileDialers ?? this.profileDialers,
+      fallbackRelays: fallbackRelays ?? this.fallbackRelays,
+      fallbackInterval: fallbackInterval ?? this.fallbackInterval,
       position: position ?? this.position,
       afterNodeName: clearAfterNodeName
           ? null
@@ -207,6 +232,8 @@ class ProxyChainNode {
         for (final entry in profileDialers.entries)
           entry.key.toString(): entry.value,
       },
+      'fallbackRelays': fallbackRelays,
+      'fallbackInterval': fallbackInterval,
       'position': position.name,
       if (afterNodeName != null) 'afterNodeName': afterNodeName,
       'yamlParams': yamlParams,
@@ -225,12 +252,25 @@ class ProxyChainNode {
         }
       }
     }
+    final rawFallbackRelays = json['fallbackRelays'];
+    final parsedFallbackRelays = <String>[
+      if (rawFallbackRelays is List)
+        for (final item in rawFallbackRelays)
+          if (item != null && item.toString().trim().isNotEmpty)
+            item.toString().trim(),
+    ];
+    final rawInterval = json['fallbackInterval'];
+    final parsedInterval = rawInterval is int
+        ? rawInterval
+        : int.tryParse(rawInterval?.toString() ?? '') ?? 120;
     return ProxyChainNode(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       protocol: json['protocol']?.toString() ?? 'http',
       dialerProxy: json['dialerProxy']?.toString() ?? '',
       profileDialers: parsedProfileDialers,
+      fallbackRelays: parsedFallbackRelays,
+      fallbackInterval: parsedInterval >= 10 ? parsedInterval : 120,
       position: ProxyChainPosition.fromName(json['position']?.toString()),
       afterNodeName: json['afterNodeName']?.toString(),
       yamlParams: json['yamlParams']?.toString() ?? '',
@@ -249,6 +289,8 @@ class ProxyChainNode {
         other.protocol == protocol &&
         other.dialerProxy == dialerProxy &&
         _profileDialersEquality.equals(other.profileDialers, profileDialers) &&
+        _fallbackRelaysEquality.equals(other.fallbackRelays, fallbackRelays) &&
+        other.fallbackInterval == fallbackInterval &&
         other.position == position &&
         other.afterNodeName == afterNodeName &&
         other.yamlParams == yamlParams &&
@@ -262,6 +304,8 @@ class ProxyChainNode {
     protocol,
     dialerProxy,
     _profileDialersEquality.hash(profileDialers),
+    _fallbackRelaysEquality.hash(fallbackRelays),
+    fallbackInterval,
     position,
     afterNodeName,
     yamlParams,

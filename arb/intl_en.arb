@@ -1439,5 +1439,10 @@
   "nodeParamsYamlHint": "Fill fields for the selected protocol; omit name and dialer-proxy",
   "proxyChainsEmptyTip": "Add your own landing node. Traffic routes through the relay node (Local → Relay → Landing). Select it in a proxy group to use the chain.",
   "relayMissingInProfile": "Relay not found in current profile",
-  "localRelayPrefix": "Local"
+  "localRelayPrefix": "Local",
+  "fallbackRelays": "Backup relays (Fallback)",
+  "addFallbackRelay": "Add backup relay",
+  "fallbackInterval": "Health-check interval",
+  "fallbackRelaysHint": "Automatically fails over in order when the primary relay goes down, and switches back once recovered.",
+  "fallbackBackupTag": "backup"
 }
