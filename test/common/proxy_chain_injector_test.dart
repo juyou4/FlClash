@@ -253,8 +253,8 @@ udp: false''';
       expect(fallbackGroup['hidden'], isTrue);
       expect(fallbackGroup['proxies'], ['HK-01', 'US-01', 'MESL']);
 
-      // Indirect loop prevention: not inserted into MESL (referenced in fallbackRelays),
-      // but inserted into AI select group.
+      // Indirect loop prevention: not inserted into MESL (in fallbackRelays),
+      // while still inserted into AI select group.
       final meslGroup = groups.cast<Map>().firstWhere(
         (g) => g['name'] == 'MESL',
       );

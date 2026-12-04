@@ -400,12 +400,15 @@ class _ProxyChainEditorDialogState
             _buildFieldLabel(appLocalizations.fallbackRelays),
             if (_fallbackRelays.isNotEmpty)
               PopupAnchor(
-                targetBuilder: (open) => TextButton(
-                  onPressed: open,
-                  child: Text(
-                    '${appLocalizations.fallbackInterval}: ${_fallbackInterval}s',
-                  ),
-                ),
+                targetBuilder: (open) {
+                  final intervalLabel =
+                      '${appLocalizations.fallbackInterval}: '
+                      '${_fallbackInterval}s';
+                  return TextButton(
+                    onPressed: open,
+                    child: Text(intervalLabel),
+                  );
+                },
                 popupBuilder: (_) => PopupMenu(
                   items: [
                     for (final sec in intervals)
